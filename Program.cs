@@ -13,3 +13,12 @@ agency.Publish(low);
 agency.Publish(breaking);
 desk.Publish(low);
 desk.Publish(breaking);
+
+var history = new BoundedHistory<string>(3);
+history.Add("first");
+history.Add("second");
+history.Add("third");
+history.Add("fourth");
+
+foreach (var item in history)
+    Console.WriteLine(item);
