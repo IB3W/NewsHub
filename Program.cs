@@ -37,3 +37,12 @@ foreach (var line in audit.History)
 var copy = new NewsAgency("Al Jazeera");
 email.Subscribe(copy);
 
+var broken = new AuditLogSubscriber("Broken",
+    article => true,
+    article => throw new InvalidOperationException("formatter crashed"));
+
+var tech = new NewsAgency("Tech Daily");
+broken.Subscribe(tech);
+audit.Subscribe(tech);
+
+tech.Publish(new Article("New iPhone is here", "Ibraheem", Category.Technology, Priority.Normal));

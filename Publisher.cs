@@ -23,16 +23,27 @@ namespace NewsHub
             OnArticlePublished(new ArticlePublishedEventArgs(article));
             return true;
         }
-
-       
         protected virtual bool CanPublish(Article article) => true;
 
-       
+        // Raise the ArticlePublished event and handle exceptions from subscribers
         protected virtual void OnArticlePublished(ArticlePublishedEventArgs e)
-            => ArticlePublished?.Invoke(this, e);
+        {
+            var handlers = ArticlePublished;
+            if (handlers == null)
+                return;
 
-
-
+            foreach (EventHandler<ArticlePublishedEventArgs> handler in handlers.GetInvocationList())
+            {
+                try
+                {
+                    handler(this, e);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[{Name}] a subscriber failed: {ex.Message}");
+                }
+            }
+        }
 
         // Override Equals and GetHashCode to compare publishers by name so subscribers can subscribe to the same publisher only once
         public override bool Equals(object? obj)
