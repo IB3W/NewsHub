@@ -33,3 +33,7 @@ desk.Publish(quake);
 
 foreach (var line in audit.History)
     Console.WriteLine(line);
+
+var copy = new NewsAgency("Al Jazeera");
+email.Subscribe(copy);
+
