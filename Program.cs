@@ -1,24 +1,35 @@
 ﻿using NewsHub;
 
 var agency = new NewsAgency("Al Jazeera");
-var desk = new BreakingNewsDesk("ِAl Fajer");
+var desk = new BreakingNewsDesk("Al Fajer");
 
-agency.ArticlePublished += (sender, e) => Console.WriteLine($"   got: {e.Article.Title}");
-desk.ArticlePublished += (sender, e) => Console.WriteLine($"   got: {e.Article.Title}");
+var email = new EmailSubscriber("Ibraheem", "ibraheem@mail.com",
+    article => article.Category == Category.Sports,
+    article => $"[{article.Category}] {article.Title}");
 
-var low = new Article("Weather update", "Ibraheem", Category.General, Priority.Low);
-var breaking = new Article("Earthquake hits", "Omar", Category.General, Priority.Breaking);
+var sms = new SmsSubscriber("Omar", "0599123456",
+    article => article.Priority >= Priority.High,
+    article => $"URGENT: {article.Title}");
 
-agency.Publish(low);
-agency.Publish(breaking);
-desk.Publish(low);
-desk.Publish(breaking);
+var audit = new AuditLogSubscriber("Audit",
+    article => true,
+    article => $"#{article.Id} {article.Title} by {article.Author}");
 
-var history = new BoundedHistory<string>(3);
-history.Add("first");
-history.Add("second");
-history.Add("third");
-history.Add("fourth");
+email.Subscribe(agency);
+sms.Subscribe(agency);
+sms.Subscribe(desk);
+audit.Subscribe(agency);
+audit.Subscribe(desk);
+sms.Subscribe(agency);
 
-foreach (var item in history)
-    Console.WriteLine(item);
+var match = new Article("Atletico Madrid 5-6 Real Betis", "Ibraheem", Category.Sports, Priority.Normal);
+var quake = new Article("Earthquake hits", "Omar", Category.General, Priority.Breaking);
+
+agency.Publish(match);
+desk.Publish(quake);
+
+sms.Unsubscribe(desk);
+desk.Publish(quake);
+
+foreach (var line in audit.History)
+    Console.WriteLine(line);
