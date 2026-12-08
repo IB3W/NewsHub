@@ -50,3 +50,9 @@ email.GoOffline();
 agency.Publish(new Article("Rob Run the new game reaches 2 million downloads", "Ibraheem", Category.Technology, Priority.Normal));
 agency.Publish(new Article("Barcelona wins derby", "Ibraheem", Category.Sports, Priority.Normal));
 email.GoOnline();
+PrePublishHook noFake = article => !article.Title.Contains("fake", StringComparison.OrdinalIgnoreCase);
+agency.AddHook(noFake);
+agency.Publish(new Article("This is fake news", "Ibraheem", Category.General, Priority.Normal));
+
+agency.RemoveHook(noFake);
+agency.Publish(new Article("This is fake news", "Omar", Category.General, Priority.Normal));
