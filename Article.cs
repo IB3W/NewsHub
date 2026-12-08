@@ -5,6 +5,8 @@ namespace NewsHub
     public record Article(string Title, string Author, Category Category, Priority Priority)
 
     {
+        public string Title { get; } = Check(Title);
+        public string Author { get; } = Check(Author);
         private static int _nextId = 1;//static field to keep the next id for articles
         public int Id { get; } = _nextId++;
         public DateTime PublishedAt { get; } = DateTime.Now;//this property set to the date/time article is created
