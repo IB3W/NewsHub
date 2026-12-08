@@ -5,7 +5,8 @@ namespace NewsHub
     {
         // Name of the publisher
         public string Name { get; }
-        public event EventHandler<ArticlePublishedEventArgs>? ArticlePublished;  
+        public event EventHandler<ArticlePublishedEventArgs>? ArticlePublished;
+        private PrePublishHook? _hooks;
         protected Publisher(string name)                             
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);//throw exception if name is null or whitespace
@@ -18,12 +19,35 @@ namespace NewsHub
                 Console.WriteLine($"[{Name}] rejected: {article.Title}");
                 return false;
             }
+            if (!RunHooks(article))
+            {
+                Console.WriteLine($"[{Name}] blocked by hook: {article.Title}");
+                return false;
+            }
 
             Console.WriteLine($"[{Name}] published: {article.Title}");
             OnArticlePublished(new ArticlePublishedEventArgs(article));
             return true;
+
         }
+        // Add or remove prepublish hooks
+        public void AddHook(PrePublishHook hook) => _hooks += hook;
+        public void RemoveHook(PrePublishHook hook) => _hooks -= hook;
+
         protected virtual bool CanPublish(Article article) => true;
+        // Run all prepublish hooks and return false if any of them return false
+        private bool RunHooks(Article article)
+        {
+            if (_hooks == null)
+                return true;
+
+            foreach (PrePublishHook hook in _hooks.GetInvocationList())
+            {
+                if (!hook(article))
+                    return false;
+            }
+            return true;
+        }
 
         // Raise the ArticlePublished event and handle exceptions from subscribers
         protected virtual void OnArticlePublished(ArticlePublishedEventArgs e)
