@@ -46,3 +46,7 @@ broken.Subscribe(tech);
 audit.Subscribe(tech);
 
 tech.Publish(new Article("New iPhone is here", "Ibraheem", Category.Technology, Priority.Normal));
+email.GoOffline();
+agency.Publish(new Article("Rob Run the new game reaches 2 million downloads", "Ibraheem", Category.Technology, Priority.Normal));
+agency.Publish(new Article("Barcelona wins derby", "Ibraheem", Category.Sports, Priority.Normal));
+email.GoOnline();
