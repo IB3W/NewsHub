@@ -2,7 +2,15 @@
 
 var agency = new NewsAgency("Al Jazeera");
 var desk = new BreakingNewsDesk("Al Fajer");
-
+// Set up a logger that writes to console and keeps a bounded history of the last 5 messages
+var systemLog = new BoundedHistory<string>(5);
+Action<string> logger = message =>
+{
+    Console.WriteLine(message);
+    systemLog.Add(message);
+};
+agency.Log = logger;
+desk.Log = logger;
 var email = new EmailSubscriber("Ibraheem", "ibraheem@mail.com",
     article => article.Category == Category.Sports,
     article => $"[{article.Category}] {article.Title}");
@@ -42,6 +50,7 @@ var broken = new AuditLogSubscriber("Broken",
     article => throw new InvalidOperationException("formatter crashed"));
 
 var tech = new NewsAgency("Tech Daily");
+tech.Log = logger;
 broken.Subscribe(tech);
 audit.Subscribe(tech);
 
@@ -56,3 +65,7 @@ agency.Publish(new Article("This is fake news", "Ibraheem", Category.General, Pr
 
 agency.RemoveHook(noFake);
 agency.Publish(new Article("This is fake news", "Omar", Category.General, Priority.Normal));
+// Display the system log
+Console.WriteLine("--- System log (last 5) ---");
+foreach (var entry in systemLog)
+    Console.WriteLine(entry);

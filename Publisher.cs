@@ -7,6 +7,8 @@ namespace NewsHub
         public string Name { get; }
         public event EventHandler<ArticlePublishedEventArgs>? ArticlePublished;
         private PrePublishHook? _hooks;
+        // Log action to log messages, can be overridden by derived classes
+        public Action<string> Log { get; set; } = Console.WriteLine;
         protected Publisher(string name)                             
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);//throw exception if name is null or whitespace
@@ -16,16 +18,16 @@ namespace NewsHub
         {
             if (!CanPublish(article))
             {
-                Console.WriteLine($"[{Name}] rejected: {article.Title}");
+                Log($"[{Name}] rejected: {article.Title}");
                 return false;
             }
             if (!RunHooks(article))
             {
-                Console.WriteLine($"[{Name}] blocked by hook: {article.Title}");
+                Log($"[{Name}] blocked by hook: {article.Title}");
                 return false;
             }
 
-            Console.WriteLine($"[{Name}] published: {article.Title}");
+            Log($"[{Name}] published: {article.Title}");
             OnArticlePublished(new ArticlePublishedEventArgs(article));
             return true;
 
@@ -64,7 +66,7 @@ namespace NewsHub
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"[{Name}] a subscriber failed: {ex.Message}");
+                    Log($"[{Name}] a subscriber failed: {ex.Message}");
                 }
             }
         }
