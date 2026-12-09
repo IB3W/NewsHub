@@ -36,6 +36,43 @@ namespace NewsHub
             return true;
         }
 
+        // Returns the articles in reverse order (newest first)
+        public IEnumerable<Article> NewestFirst()
+        {
+            for (int i = _articles.Count - 1; i >= 0; i--)
+                yield return _articles[i];
+        }
+
+        // Returns articles by category, or an empty collection if the category has no articles
+        public IEnumerable<Article> ByCategory(Category category)
+        {
+            if (!_byCategory.TryGetValue(category, out var list))
+                yield break;
+
+            foreach (var article in list)
+                yield return article;
+        }
+
+        // All articles split into pages of N
+        public IEnumerable<List<Article>> Pages(int pageSize)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+
+            var page = new List<Article>();
+            foreach (var article in _articles)
+            {
+                page.Add(article);
+                if (page.Count == pageSize)
+                {
+                    yield return page;
+                    page = new List<Article>();
+                }
+            }
+
+            if (page.Count > 0)
+                yield return page;
+        }
+
         public IEnumerator<Article> GetEnumerator() => new ArchiveEnumerator(this);
 
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
