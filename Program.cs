@@ -11,6 +11,11 @@ Action<string> logger = message =>
 };
 agency.Log = logger;
 desk.Log = logger;
+
+// Archive keeps every published article
+var archive = new ArticleArchive();
+agency.ArticlePublished += (sender, e) => archive.Add(e.Article);
+desk.ArticlePublished += (sender, e) => archive.Add(e.Article);
 var email = new EmailSubscriber("Ibraheem", "ibraheem@mail.com",
     article => article.Category == Category.Sports,
     article => $"[{article.Category}] {article.Title}");
@@ -51,6 +56,7 @@ var broken = new AuditLogSubscriber("Broken",
 
 var tech = new NewsAgency("Tech Daily");
 tech.Log = logger;
+tech.ArticlePublished += (sender, e) => archive.Add(e.Article);
 broken.Subscribe(tech);
 audit.Subscribe(tech);
 
@@ -69,3 +75,40 @@ agency.Publish(new Article("This is fake news", "Omar", Category.General, Priori
 Console.WriteLine("--- System log (last 5) ---");
 foreach (var entry in systemLog)
     Console.WriteLine(entry);
+
+Console.WriteLine("--- Archive (hand-written enumerator) ---");
+foreach (var article in archive)
+    Console.WriteLine($"#{article.Id} {article.Title}");
+
+Console.WriteLine("--- Newest first (yield) ---");
+foreach (var article in archive.NewestFirst())
+    Console.WriteLine($"#{article.Id} {article.Title}");
+
+Console.WriteLine("--- Sports only (yield + Dictionary) ---");
+foreach (var article in archive.ByCategory(Category.Sports))
+    Console.WriteLine($"#{article.Id} {article.Title}");
+
+Console.WriteLine("--- Pages of 3 (yield) ---");
+int pageNumber = 1;
+foreach (var page in archive.Pages(3))
+{
+    Console.WriteLine($"Page {pageNumber}:");
+    foreach (var article in page)
+        Console.WriteLine($"   #{article.Id} {article.Title}");
+    pageNumber++;
+}
+
+Console.WriteLine("--- Undo (Stack) ---");
+archive.Undo();
+Console.WriteLine($"Count after undo: {archive.Count}");
+
+Console.WriteLine("--- Modify during foreach ---");
+try
+{
+    foreach (var article in archive)
+        archive.Add(new Article("Sneaky article", "Ibraheem", Category.General, Priority.Low));
+}
+catch (InvalidOperationException ex)
+{
+    Console.WriteLine($"Caught: {ex.Message}");
+}
