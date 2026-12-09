@@ -3,7 +3,7 @@
 namespace NewsHub
 {
     // Represents an archive of articles with the ability to add, categorize, and undo the last addition.
-    public class ArticleArchive
+    public class ArticleArchive : IEnumerable<Article>
     {
         private readonly List<Article> _articles = new();
         private readonly Dictionary<Category, List<Article>> _byCategory = new();
@@ -34,6 +34,46 @@ namespace NewsHub
             _byCategory[last.Category].Remove(last);
             _version++;
             return true;
+        }
+
+        public IEnumerator<Article> GetEnumerator() => new ArchiveEnumerator(this);
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        // Enumerator for the ArticleArchive that checks for modifications during enumeration.
+        private class ArchiveEnumerator : IEnumerator<Article>
+        {
+            private readonly ArticleArchive _archive;
+            private readonly int _version;
+            private int _index = -1;
+
+            public ArchiveEnumerator(ArticleArchive archive)
+            {
+                _archive = archive;
+                _version = archive._version;
+            }
+
+            public Article Current => _archive._articles[_index];
+
+            object IEnumerator.Current => Current;
+
+            public bool MoveNext()
+            {
+                if (_version != _archive._version)
+                    throw new InvalidOperationException("Archive was modified during enumeration.");
+
+                _index++;
+                return _index < _archive._articles.Count;
+            }
+
+            public void Reset()
+            {
+                if (_version != _archive._version)
+                    throw new InvalidOperationException("Archive was modified during enumeration.");
+                _index = -1;
+            }
+
+            public void Dispose() { }
         }
     }
 }
